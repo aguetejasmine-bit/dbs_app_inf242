@@ -17,6 +17,8 @@ if(isset($_POST['add_borrower'])){
   
   $user_id = $con->insertUser($email, $password_hash, $is_active);
   $borrower_id = $con->insertBorrower($firstname, $lastname, $email, $phone, $member_since, $is_active);
+
+  $con->insertBorrowerUser($user_id, $borrower_id);
 }
 ?>
 
