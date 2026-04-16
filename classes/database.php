@@ -59,6 +59,47 @@ function insertBorrowerUser($user_id, $borrower_id){
         throw $e;
     }
 }
+
+function viewborrowers(){
+    $con = $this->opencon();
+    return $con->query("SELECT * FROM borrowers")->fetchAll();
+}
+
+function insertborrowerAddress($borrower_id, $ba_house_number, $ba_street, $ba_barangay, $ba_city, $ba_province, $ba_postal_code, $is_primary){
+    $con = $this->opencon();
+    try{
+        $con->beginTransaction();
+        $stmt = $con->prepare("INSERT INTO BorrowerAddress (borrower_id, ba_house_number, ba_street, ba_barangay, ba_city, ba_province, ba_postal_code, is_primary) 
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$borrower_id, $ba_house_number, $ba_street, $ba_barangay, $ba_city, $ba_province, $ba_postal_code, $is_primary]);
+        $borrower_id = $con->lastInsertId();
+        $con->commit();
+        return $borrower_id;
+    }catch(PDOException $e) {
+        if($con->inTransaction()){
+            $con->rollBack();
+        }
+        throw $e;
+    }
+}
+
+function insertBook($book_title, $book_isbn, $book_publication_year, $book_edition, $book_publisher){
+    $con = $this->opencon();
+    try{
+        $con->beginTransaction();
+        $stmt = $con->prepare("INSERT INTO Books (book_title, book_isbn, book_publication_year, book_edition, book_publisher) 
+        VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$book_title, $book_isbn, $book_publication_year, $book_edition, $book_publisher]);
+        $book_id = $con->lastInsertId();
+        $con->commit();
+        return $book_id;
+    }catch(PDOException $e) {
+        if($con->inTransaction()){
+            $con->rollBack();
+        }
+        throw $e;
+    }
+}
 }
 
 

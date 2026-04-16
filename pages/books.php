@@ -1,3 +1,33 @@
+<?php
+
+require_once('../classes/database.php');
+$con = new database();
+
+$bookCreateStatus = null;
+$bookCreateMessage = '';
+
+if(isset($_POST['add_book'])){
+  $book_title = $_POST['book_title'];
+  $book_isbn = $_POST['book_isbn'];
+  $book_publication_year = $_POST['book_publication_year'];
+  $book_edition = $_POST['book_edition'];
+  $book_publisher = $_POST['book_publisher'];
+
+  try{
+
+  $con->insertBook($book_title, $book_isbn, $book_publication_year, $book_edition, $book_publisher);
+
+  $bookCreateStatus = 'Success';
+  $bookCreateMessage = 'Book created successfully';
+
+  }catch(Exception $e){
+    $bookCreateStatus = 'Error';
+    $bookCreateMessage = $e->getMessage();
+  }
+}
+
+?>
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,6 +37,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="../assets/css/style.css">
   <link rel="stylesheet" href="../bootstrap-5.3.3-dist/css/bootstrap.css">
+  <link rel="stylesheet" href="../sweetalert/dist/sweetalert2.css">
 
 </head>
 <body>
@@ -62,7 +93,7 @@
             <label class="form-label">Publisher</label>
             <input class="form-control" name="book_publisher" placeholder="optional">
           </div>
-          <button class="btn btn-primary w-100" type="submit">Save Book</button>
+          <button class="btn btn-primary w-100" type="submit" name="add_book">Save Book</button>
         </form>
       </div>
 
@@ -252,5 +283,29 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="../bootstrap-5.3.3-dist/js/bootstrap.bundle.min.js"></script>
+<script src="../sweetalert/dist/sweetalert2.js"></script><
+<script>
+
+const createStatus = <?php echo json_encode($bookCreateStatus) ?>;
+const createMessage = <?php echo json_encode($bookCreateMessage) ?>;
+
+if(createStatus == 'Success'){
+  Swal.fire({
+    icon: 'success',
+    title: 'Success',
+    text: createMessage,
+    confirmButtonText: 'OK'
+  });
+}else if(createStatus == 'Error'){
+  Swal.fire({
+    icon: 'error',
+    title: 'Error',
+    text: createMessage,
+    confirmButtonText: 'OK'
+  });
+}
+
+</script>
 </body>
 </html>
