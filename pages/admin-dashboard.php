@@ -1,3 +1,11 @@
+<?php
+require_once('../classes/database.php');
+$con = new database();
+$bookcount = $con->countBook();
+$bookcopycount = $con->countAvailBook();
+$allloans = $con->viewloans();
+?>
+
 <!doctype html>
 <html lang="en">
 <head>
@@ -18,9 +26,9 @@
     </button>
     <div id="navAdmin" class="collapse navbar-collapse">
       <ul class="navbar-nav me-auto gap-lg-1">
-        <li class="nav-item"><a class="nav-link active" href="admin-dashboard.html">Dashboard</a></li>
-        <li class="nav-item"><a class="nav-link" href="books.html">Books</a></li>
-        <li class="nav-item"><a class="nav-link" href="borrowers.html">Borrowers</a></li>
+        <li class="nav-item"><a class="nav-link active" href="admin-dashboard.php">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="books.php">Books</a></li>
+        <li class="nav-item"><a class="nav-link" href="borrowers.php">Borrowers</a></li>
         <li class="nav-item"><a class="nav-link" href="checkout.html">Checkout</a></li>
         <li class="nav-item"><a class="nav-link" href="return.html">Return</a></li>
         <li class="nav-item"><a class="nav-link" href="catalog.html">Catalog</a></li>
@@ -42,17 +50,17 @@
 
         <div class="row g-3">
           <div class="col-6 col-md-3">
-            <div class="border rounded p-3 bg-white">
-              <div class="small-muted">Total Books</div>
-              <div class="fs-4 fw-semibold">5</div>
+              <div class="border rounded p-3 bg-white">
+                <div class="small-muted">Total Books</div>
+                <div class="fs-4 fw-semibold"><?php echo $bookcount; ?></div>
+              </div>
             </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="border rounded p-3 bg-white">
-              <div class="small-muted">Total Copies</div>
-              <div class="fs-4 fw-semibold">11</div>
+            <div class="col-6 col-md-3">
+              <div class="border rounded p-3 bg-white">
+                <div class="small-muted">Total Copies</div>
+                <div class="fs-4 fw-semibold"><?php echo $bookcopycount; ?></div>
+              </div>
             </div>
-          </div>
           <div class="col-6 col-md-3">
             <div class="border rounded p-3 bg-white">
               <div class="small-muted">Open Loans</div>
@@ -82,27 +90,19 @@
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <td>1004</td>
-                <td>Ana Bautista</td>
-                <td><span class="badge text-bg-warning">OPEN</span></td>
-                <td>2026-02-15</td>
-                <td>admin.library@samplemail.com</td>
-              </tr>
-              <tr>
-                <td>1003</td>
-                <td>Mark Reyes</td>
-                <td><span class="badge text-bg-warning">OPEN</span></td>
-                <td>2026-01-10</td>
-                <td>admin.library@samplemail.com</td>
-              </tr>
-              <tr>
-                <td>1002</td>
-                <td>Maria Santos</td>
-                <td><span class="badge text-bg-success">CLOSED</span></td>
-                <td>2025-12-12</td>
-                <td>admin.library@samplemail.com</td>
-              </tr>
+
+              <?php
+              foreach ($allloans as $loan) {
+                  echo '<tr>';
+                  echo '<td>' . $loan['loan_id'] . '</td>';
+                  echo '<td>' . $loan['borrower_firstname'] . ' ' . $loan['borrower_lastname'] . '</td>';
+                  echo '<td><span class="badge ' . ($loan['loan_status'] == 'CLOSED' ? 'text-bg-success' : 'text-bg-warning') . '">' . $loan['loan_status'] . '</span></td>';
+                  echo '<td>' . $loan['loan_date'] . '</td>';
+                  echo '<td>' . $loan['username'] . '</td>';
+                  echo '</tr>';
+              }
+              ?>
+
             </tbody>
           </table>
         </div>
